@@ -11,7 +11,7 @@ def ask_llm(prompt):
     try:
         response = llm(
             prompt,
-            max_tokens=60,
+            max_tokens=200,
             temperature=0.2,
             stop=["</s>"]
         )
