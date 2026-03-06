@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Upload PDF | DocuRefer{% endblock %}
+
+{% block content %}
+
+<div class="upload-wrapper">
+
+    <div class="upload-card">
+
+        <h1>Upload Research Document</h1>
+
+        <p class="subtitle">
+            Upload a PDF research paper to analyze and map tables and figures.
+        </p>
+
+        <form id="uploadForm"
+            action="/upload"
+            method="post"
+            enctype="multipart/form-data">
+
+            <div class="upload-box">
+                <input type="file" name="pdf" id="pdfInput" accept=".pdf" required>
+                <label for="pdfInput">Choose PDF file</label>
+                <p class="file-hint">Supported format: PDF only</p>
+            </div>
+
+            <button type="submit" class="upload-button">
+                Analyze Document
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", function (e) {
+    e.preventDefault(); // stop immediate navigation
+
+    const overlay = document.getElementById("loaderOverlay");
+    overlay.style.display = "flex";
+
+    // allow browser to render spinner, then submit
+    setTimeout(() => {
+        e.target.submit();
+    }, 200);
+});
+
+// 👇 Added only this part to show selected file name
+const pdfInput = document.getElementById("pdfInput");
+const fileLabel = document.querySelector("label[for='pdfInput']");
+
+pdfInput.addEventListener("change", function () {
+    if (this.files.length > 0) {
+        fileLabel.textContent = this.files[0].name;
+    }
+});
+</script>
+
+{% endblock %}

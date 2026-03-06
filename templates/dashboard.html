@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | DocuRefer{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-grid">
+
+    <!-- LEFT: PDF VIEWER -->
+    <section class="pdf-viewer">
+
+        <h3>Document Preview</h3>
+
+        {% if pages %}
+            {% for page in pages %}
+                <div class="pdf-page" id="page-{{ loop.index }}">
+                    <img src="{{ url_for('static', filename=page) }}" class="pdf-image">
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No preview available</p>
+        {% endif %}
+
+    </section>
+
+
+    <!-- RIGHT: ANALYSIS PANEL -->
+    <section class="analysis-panel">
+
+        <!-- SUMMARY -->
+        <div class="summary-card">
+            <p><strong>Tables:</strong> {{ total_tables }}</p>
+            <p><strong>Figures:</strong> {{ total_figures }}</p>
+        </div>
+
+        <!-- FILTER -->
+        <label class="filter-box">
+            <input type="checkbox" id="showBookmarksOnly" onchange="applyBookmarkFilter()">
+            Show bookmarked references only
+        </label>
+
+        <!-- SIDEBAR REFERENCE INDEX -->
+        <div class="ref-index">
+            <h4>Detected References</h4>
+            <ul>
+                {% for item in results %}
+                    <li onclick="scrollToCard('{{ item.id }}')">
+                        {{ item.id }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- BOOKMARK PANEL -->
+        <div class="bookmark-panel">
+            <h4>Bookmarked</h4>
+            <ul id="bookmarkList">
+                <li>No bookmarks yet</li>
+            </ul>
+        </div>
+
+        <!-- REFERENCE CARDS -->
+        {% for item in results %}
+            <div class="card"
+                id="{{ item.id }}"
+                data-page="{{ item.page | default(1) }}"
+                onclick="goToPdfPage(this)">
+
+                <div class="tag">{{ item.type }}</div>
+
+                <h2>{{ item.id }}</h2>
+
+                <p><strong>Explanation</strong></p>
+                <p>{{ item.summary }}</p>
+
+                <textarea
+                    placeholder="Add a personal note"
+                    onblur="saveNote('{{ item.id }}', this.value)">
+                </textarea>
+
+                <button type="button"
+                        onclick="event.stopPropagation(); toggleBookmark('{{ item.id }}', this)">
+                    Bookmark
+                </button>
+
+            </div>
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<script>
+
+const DOC_KEY = "{{ document_name }}";
+
+/* ---------- BOOKMARK STORAGE ---------- */
+
+function getAllBookmarks(){
+    return JSON.parse(localStorage.getItem("docBookmarks") || "{}")
+}
+
+function saveAllBookmarks(data){
+    localStorage.setItem("docBookmarks", JSON.stringify(data))
+}
+
+function toggleBookmark(refId, button){
+
+    let all = getAllBookmarks()
+    let doc = all[DOC_KEY] || {}
+
+    if(doc[refId]){
+        delete doc[refId]
+        button.textContent="Bookmark"
+        button.classList.remove("bookmarked")
+    }
+    else{
+        doc[refId]={note:""}
+        button.textContent="Bookmarked"
+        button.classList.add("bookmarked")
+    }
+
+    all[DOC_KEY]=doc
+    saveAllBookmarks(all)
+
+    renderBookmarks()
+}
+
+/* ---------- NOTES ---------- */
+
+function saveNote(refId,note){
+
+    let all=getAllBookmarks()
+
+    if(!all[DOC_KEY] || !all[DOC_KEY][refId]) return
+
+    all[DOC_KEY][refId].note=note
+
+    saveAllBookmarks(all)
+}
+
+/* ---------- BOOKMARK LIST ---------- */
+
+function renderBookmarks(){
+
+    let all=getAllBookmarks()
+    let doc=all[DOC_KEY] || {}
+
+    let list=document.getElementById("bookmarkList")
+
+    list.innerHTML=""
+
+    let refs=Object.keys(doc)
+
+    if(refs.length===0){
+        list.innerHTML="<li>No bookmarks yet</li>"
+        return
+    }
+
+    refs.forEach(ref=>{
+
+        let li=document.createElement("li")
+
+        li.textContent=ref
+
+        li.onclick=()=>{scrollToCard(ref)}
+
+        list.appendChild(li)
+
+    })
+}
+
+/* ---------- FILTER ---------- */
+
+function applyBookmarkFilter(){
+
+    let showOnly=document.getElementById("showBookmarksOnly").checked
+
+    let all=getAllBookmarks()
+
+    let doc=all[DOC_KEY] || {}
+
+    document.querySelectorAll(".card").forEach(card=>{
+
+        if(!showOnly){
+            card.style.display="block"
+        }
+        else{
+            card.style.display=doc[card.id] ? "block":"none"
+        }
+
+    })
+}
+
+/* ---------- NAVIGATION ---------- */
+
+function scrollToCard(refId){
+
+    let card=document.getElementById(refId)
+
+    if(card){
+        card.scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+        })
+    }
+}
+
+/* ---------- PDF SCROLL ---------- */
+
+function goToPdfPage(card){
+
+    const pageNum=card.getAttribute("data-page")
+
+    if(!pageNum) return
+
+    const page=document.getElementById("page-"+pageNum)
+
+    if(!page) return
+
+    page.scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+    })
+}
+
+/* ---------- INIT ---------- */
+
+window.onload=function(){
+
+    let all=getAllBookmarks()
+
+    let doc=all[DOC_KEY] || {}
+
+    Object.keys(doc).forEach(refId=>{
+
+        let card=document.getElementById(refId)
+
+        if(!card) return
+
+        let btn=card.querySelector("button")
+
+        let textarea=card.querySelector("textarea")
+
+        btn.textContent="Bookmarked"
+
+        btn.classList.add("bookmarked")
+
+        textarea.value=doc[refId].note || ""
+
+    })
+
+    renderBookmarks()
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analysis Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="card">
+    📊 Tables Found: <strong>{{ total_tables }}</strong> |
+    🖼️ Figures Found: <strong>{{ total_figures }}</strong>
+</div>
+<div class="card">
+    <h3>Bookmarked References</h3>
+    <ul id="bookmarkList">
+        <li>No bookmarks yet</li>
+    </ul>
+</div>
+
+<div class="container">
+    <h1>📑 Reference Mapping Results</h1>
+    <p class="subtitle">
+        Automatically extracted and explained visual references
+    </p>
+
+    {% if results %}
+        {% for item in results %}
+            <div class="card">
+                <div class="tag">{{ item.type }}</div>
+
+                <h2>
+                    {% if item.type == "Table" %}📊{% else %}🖼️{% endif %}
+                    {{ item.id }}
+                </h2>
+
+                <p><strong>Explanation:</strong></p>
+                <p>{{ item.summary }}</p>
+                <button onclick="toggleBookmark('{{ item.id }}')"> Bookmark </button>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No references found.</p>
+    {% endif %}
+</div>
+
+<script>
+function toggleBookmark(refId) {
+    let bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
+
+    if (bookmarks.includes(refId)) {
+        bookmarks = bookmarks.filter(b => b !== refId);
+    } else {
+        bookmarks.push(refId);
+    }
+
+    localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+    renderBookmarks();
+}
+
+function renderBookmarks() {
+    let bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
+    let list = document.getElementById("bookmarkList");
+
+    list.innerHTML = "";
+
+    if (bookmarks.length === 0) {
+        list.innerHTML = "<li>No bookmarks yet</li>";
+        return;
+    }
+
+    bookmarks.forEach(ref => {
+        let li = document.createElement("li");
+        li.textContent = ref;
+        list.appendChild(li);
+    });
+}
+
+window.onload = function () {
+    renderBookmarks();
+};
+</script>
+
+
+</body>
+</html>

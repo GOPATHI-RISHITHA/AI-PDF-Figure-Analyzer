@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Home | DocuRefer{% endblock %}
+
+{% block content %}
+<div class="hero">
+
+    <div class="hero-left">
+        <h1>AI-Based PDF Reference Mapping</h1>
+        <p class="hero-text">
+            An intelligent system that automatically maps figures and tables
+            in research PDFs to their corresponding explanations using
+            large language models.
+        </p>
+
+        <ul class="feature-list">
+            <li>AI-driven reference identification</li>
+            <li>LLM-based explanation generation</li>
+            <li>Interactive and user-friendly document analysis</li>
+            <li>Bookmarking and structured output support</li>
+        </ul>
+
+        <a href="/upload" class="cta-button">Upload PDF</a>
+    </div>
+
+    <div class="hero-right">
+        <div class="illustration-box">
+            Document Analysis Preview
+        </div>
+    </div>
+
+</div>
+{% endblock %}
